@@ -58,3 +58,4 @@ https://claude.ai/artifact/8Rugz7TpvSQdGqf5Thb3Sa
 
 ## الخطوة الجاية
 تجربة النسخة على الموبايل وحل أي error، وبعدها تطبيق التصميم الكامل، وبعدين باقي المميزات واحدة واحدة.
+yalla hagz deployment update
