@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&amp;family=Cairo:wght@500;700;900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div dir="{{ dir }}" style="width:390px;height:844px;box-sizing:border-box;padding:18px 20px;display:flex;flex-direction:column;gap:16px;background:#06110D;color:#F4FAF6;font-family:Cairo,sans-serif">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:center;gap:10px"><button aria-label="Back" style="flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #35564A;background:#10231C;color:#F4FAF6;font:700 24px Cairo,sans-serif;line-height:1">‹</button><h1 style="margin:0;font:italic 800 34px 'Barlow Condensed',Cairo,sans-serif">{{ t.title }}</h1></div>
+<button onClick="{{ flip }}" style="min-width:52px;height:44px;border-radius:22px;border:1px solid #35564A;background:#10231C;color:#F4FAF6;font:700 14px Cairo,sans-serif">{{ t.lang }}</button>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+<div style="width:96px;height:96px;border-radius:50%;background:#17704A;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900">{{ t.initial }}</div>
+<button style="height:44px;padding:0 18px;border-radius:22px;border:1px dashed #8CF5A8;background:none;color:#F4FAF6;font:700 14px Cairo,sans-serif;align-self:center">{{ t.photo }}</button>
+<div style="font-size:22px;font-weight:900">{{ t.name }}</div>
+<button style="height:44px;padding:0 18px;border-radius:22px;border:1px solid #35564A;background:#10231C;color:#F4FAF6;font:700 14px Cairo,sans-serif">{{ t.edit }}</button>
+<div style="font-weight:700;color:#7CD0FF">{{ t.level }}</div>
+</div>
+<div style="display:flex;gap:10px"><div style="flex:1;padding:14px 4px;border-radius:18px;background:#10231C;text-align:center"><div style="font:italic 800 34px 'Barlow Condensed',sans-serif;color:#8CF5A8">4.5 ★</div><div style="font-size:12px;color:#A9C2B6">{{ t.rating }}</div></div><div style="flex:1;padding:14px 4px;border-radius:18px;background:#10231C;text-align:center"><div style="font:italic 800 34px 'Barlow Condensed',sans-serif;color:#8CF5A8">12</div><div style="font-size:12px;color:#A9C2B6">{{ t.played }}</div></div><div style="flex:1;padding:14px 4px;border-radius:18px;background:#10231C;text-align:center"><div style="font:italic 800 34px 'Barlow Condensed',sans-serif;color:#8CF5A8">2</div><div style="font-size:12px;color:#A9C2B6">{{ t.posted }}</div></div></div>
+<h2 style="margin:8px 0 0;font-size:16px">{{ t.mine }}</h2>
+<sc-for list="{{ items }}" as="r"><div style="padding:14px 16px;border-radius:18px;background:#10231C;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-weight:900">{{ r.name }}</div><div style="font-size:13px;color:#A9C2B6">{{ r.when }}</div></div><div style="font-size:13px;font-weight:700;color:{{ r.color }}">{{ r.status }}</div><button style="height:44px;padding:0 14px;border-radius:12px;border:1px solid #FF8A80;background:none;color:#FF8A80;font:700 13px Cairo,sans-serif">{{ r.act }}</button></div></sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { ar: false };
+renderVals() {
+const ar = this.state.ar;
+const t = ar ? { title:'حسابي', edit:'غيّر الاسم', photo:'غيّر الصورة', lang:'EN', initial:'ل', name:'لاعب تجريبي', level:'بادل: متوسط', rating:'التقييم', played:'ماتشات لعبتها', posted:'حجوزات نزلتها', mine:'حجوزاتي' }
+: { title:'Profile', edit:'Edit name', photo:'Change photo', lang:'ع', initial:'S', name:'Sample player', level:'Padel: Intermediate', rating:'Rating', played:'Matches played', posted:'Matches posted', mine:'My matches' };
+const items = [
+{ name: ar ? 'ملعب تجريبي 1' : 'Sample pitch 1', when: ar ? 'النهارده، 9:00 م' : 'Today, 9:00 PM', act: ar ? 'انسحب' : 'Withdraw', status: ar ? 'مقبول' : 'Accepted', color:'#8CF5A8' },
+{ name: ar ? 'ملعب تجريبي 2' : 'Sample pitch 2', when: ar ? 'بكرة، 8:00 م' : 'Tomorrow, 8:00 PM', act: ar ? 'إلغاء الحجز' : 'Cancel match', status: ar ? 'أنت منزّله' : 'You posted', color:'#FFC46B' }];
+return { t, items, dir: ar ? 'rtl' : 'ltr', flip: () => this.setState({ ar: !ar }) };
+}
+}
+</script>
+</body>
+</html>

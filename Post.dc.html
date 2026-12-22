@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Post a match</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&amp;family=Cairo:wght@500;700;900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div dir="{{ dir }}" style="width:390px;height:844px;box-sizing:border-box;padding:18px 20px;display:flex;flex-direction:column;gap:16px;background:#06110D;color:#F4FAF6;font-family:Cairo,sans-serif">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:center;gap:10px"><button aria-label="Back" style="flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #35564A;background:#10231C;color:#F4FAF6;font:700 24px Cairo,sans-serif;line-height:1">‹</button><h1 style="margin:0;font:italic 800 34px 'Barlow Condensed',Cairo,sans-serif">{{ t.title }}</h1></div>
+<button onClick="{{ flip }}" style="min-width:52px;height:44px;border-radius:22px;border:1px solid #35564A;background:#10231C;color:#F4FAF6;font:700 14px Cairo,sans-serif">{{ t.lang }}</button>
+</div>
+<div style="display:flex;padding:4px;border-radius:28px;background:#10231C">
+<button onClick="{{ foot }}" style="flex:1;height:44px;border:0;border-radius:22px;background:{{ footBg }};color:{{ footFg }};font:900 16px Cairo,sans-serif">{{ t.foot }}</button>
+<button onClick="{{ padel }}" style="flex:1;height:44px;border:0;border-radius:22px;background:{{ padelBg }};color:{{ padelFg }};font:900 16px Cairo,sans-serif">{{ t.padel }}</button>
+</div>
+<label style="display:flex;flex-direction:column;gap:6px;font-weight:700">{{ t.venue }}<input placeholder="{{ t.venueHint }}" style="height:52px;box-sizing:border-box;border-radius:14px;border:1px solid #35564A;background:#10231C;color:#F4FAF6;padding:0 14px;font:500 16px Cairo,sans-serif"></label>
+<div style="display:flex;gap:10px">
+<label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-weight:700">{{ t.day }}<input type="date" style="height:52px;width:100%;box-sizing:border-box;border-radius:14px;border:1px solid #35564A;background:#10231C;color:#F4FAF6;color-scheme:dark;padding:0 10px;font:500 15px Cairo,sans-serif"></label>
+<label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-weight:700">{{ t.time }}<input type="time" style="height:52px;width:100%;box-sizing:border-box;border-radius:14px;border:1px solid #35564A;background:#10231C;color:#F4FAF6;color-scheme:dark;padding:0 10px;font:500 15px Cairo,sans-serif"></label>
+</div>
+<div style="padding:18px;border-radius:22px;background:#10231C;display:flex;flex-direction:column;align-items:center;gap:8px">
+<div style="font-weight:700">{{ t.need }}</div>
+<div dir="ltr" style="display:flex;align-items:center;gap:32px">
+<button aria-label="{{ t.less }}" onClick="{{ minus }}" style="width:56px;height:56px;border-radius:50%;border:2px solid {{ accent }};background:none;color:#F4FAF6;font:700 28px Cairo,sans-serif">−</button>
+<div style="min-width:56px;text-align:center;font:italic 800 64px 'Barlow Condensed',sans-serif;color:{{ accent }}">{{ count }}</div>
+<button aria-label="{{ t.moreP }}" onClick="{{ plus }}" style="width:56px;height:56px;border-radius:50%;border:0;background:{{ accent }};color:#06110D;font:700 28px Cairo,sans-serif">+</button>
+</div>
+</div>
+<sc-if value="{{ isPadel }}"><div style="display:flex;gap:8px"><button onClick="{{ l0.pick }}" style="flex:1;height:44px;padding:0;border-radius:12px;border:2px solid #7CD0FF;background:{{ l0.bg }};color:{{ l0.fg }};font:700 13px Cairo,sans-serif">{{ l0.name }}</button><button onClick="{{ l1.pick }}" style="flex:1;height:44px;padding:0;border-radius:12px;border:2px solid #7CD0FF;background:{{ l1.bg }};color:{{ l1.fg }};font:700 13px Cairo,sans-serif">{{ l1.name }}</button><button onClick="{{ l2.pick }}" style="flex:1;height:44px;padding:0;border-radius:12px;border:2px solid #7CD0FF;background:{{ l2.bg }};color:{{ l2.fg }};font:700 13px Cairo,sans-serif">{{ l2.name }}</button></div></sc-if>
+<label style="display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700"><input type="checkbox" style="width:24px;height:24px">{{ t.only }}</label>
+<button style="margin-top:auto;height:56px;border:0;border-radius:18px;background:{{ accent }};color:#06110D;font:900 18px Cairo,sans-serif">{{ t.title }}</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { lv: 1, ar: false, sport: 'foot', n: 3 };
+renderVals() {
+const { ar, sport, n } = this.state;
+const f = sport === 'foot', max = f ? 13 : 3;
+const count = Math.min(n, max);
+const accent = f ? '#8CF5A8' : '#7CD0FF';
+const t = ar
+? { title:'نزّل حجز', only:'للبنات بس (الموثقات)', lang:'EN', foot:'كورة', padel:'بادل', venue:'الملعب', venueHint:'اسم الملعب', day:'اليوم', time:'الساعة', need:'ناقصك كام واحد؟', less:'قلّل العدد', moreP:'زوّد العدد' }
+: { title:'Post a match', only:'Girls only (verified)', lang:'ع', foot:'Football', padel:'Padel', venue:'Pitch', venueHint:'Pitch name', day:'Day', time:'Time', need:'How many players do you need?', less:'Fewer players', moreP:'More players' };
+const lv = (i) => { const on = this.state.lv === i; return { name: (ar ? ['مبتدئ','متوسط','محترف'] : ['Beginner','Intermediate','Advanced'])[i], bg: on ? '#7CD0FF' : 'transparent', fg: on ? '#06110D' : '#F4FAF6', pick: () => this.setState({ lv: i }) }; };
+return {
+isPadel: !f, l0: lv(0), l1: lv(1), l2: lv(2),
+t, accent, count, dir: ar ? 'rtl' : 'ltr',
+flip: () => this.setState({ ar: !ar }),
+foot: () => this.setState({ sport: 'foot' }),
+padel: () => this.setState({ sport: 'padel' }),
+minus: () => this.setState({ n: Math.max(1, count - 1) }),
+plus: () => this.setState({ n: Math.min(max, count + 1) }),
+footBg: f ? accent : 'transparent', footFg: f ? '#06110D' : '#F4FAF6',
+padelBg: f ? 'transparent' : accent, padelFg: f ? '#F4FAF6' : '#06110D'
+};
+}
+}
+</script>
+</body>
+</html>

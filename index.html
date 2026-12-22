@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yalla Hagz</title>
+<style>
+body{margin:0 auto;max-width:480px;padding:16px;background:#06110D;color:#F4FAF6;font-family:Cairo,system-ui,sans-serif}
+button,input,select{font:inherit;min-height:46px;border-radius:14px;border:1px solid #35564A;background:#10231C;color:inherit;padding:0 14px;color-scheme:dark}
+button{font-weight:700;cursor:pointer}
+.on{background:#8CF5A8;color:#06110D}
+.padel .on{background:#7CD0FF}
+.card{background:#10231C;border-radius:20px;padding:16px;margin:12px 0;display:grid;gap:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+form{display:grid;gap:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="row"><h1>Yalla Hagz</h1><button id="lang" style="flex:0">ع</button><button id="auth" style="flex:0"></button></div>
+<div class="row"><button id="foot"></button><button id="padel"></button></div>
+<form id="form" class="card" hidden>
+<input id="venue" required maxlength="60">
+<input id="when" type="datetime-local" required>
+<input id="need" type="number" min="1" max="13" required>
+<select id="level"></select>
+<button class="on" id="post"></button>
+</form>
+<div id="list"></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,collection,doc,addDoc,setDoc,getDoc,getDocs,deleteDoc,onSnapshot,query,where,runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const app = initializeApp({
+  apiKey: "AIzaSyC3B2oq7LHASwdPnsGxYYYdtkYUhG_ielE",
+  authDomain: "yalla-hagz-2006.firebaseapp.com",
+  projectId: "yalla-hagz-2006",
+  storageBucket: "yalla-hagz-2006.firebasestorage.app",
+  messagingSenderId: "904177550518",
+  appId: "1:904177550518:web:5a8b8796919abd14861217"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const T = {
+en:{foot:'Football',padel:'Padel',in:'Sign in',out:'Sign out',venue:'Pitch name',need:'Players needed',post:'Post a match',left:'spots left',join:'Ask to join',pending:'Pending',accepted:'Accepted',rejected:'Rejected',yes:'Accept',no:'Reject',del:'Delete',ban:'Ban host',sure:'Are you sure?',empty:'No matches yet',err:'Something went wrong: ',lv:['Beginner','Intermediate','Advanced']},
+ar:{foot:'كورة',padel:'بادل',in:'دخول',out:'خروج',venue:'اسم الملعب',need:'ناقصك كام؟',post:'نزّل حجز',left:'أماكن فاضية',join:'اطلب تنضم',pending:'مستني',accepted:'مقبول',rejected:'مرفوض',yes:'قبول',no:'رفض',del:'امسح',ban:'بان لصاحبه',sure:'متأكد؟',empty:'مفيش حجوزات لسه',err:'حصلت مشكلة: ',lv:['مبتدئ','متوسط','محترف']}};
+let lang='en', sport='foot', user=null, admin=false, all=[];
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e=document.createElement(tag); e.textContent=text||''; if(cls) e.className=cls; return e; };
+const safe = fn => async (...a) => { try { await fn(...a); } catch(e) { alert(T[lang].err + e.message); } };
+const btn = (text, fn, cls) => { const b=el('button',text,cls); b.onclick=safe(fn); return b; };
+
+function chrome(){
+  const t=T[lang];
+  document.documentElement.dir = lang==='ar'?'rtl':'ltr';
+  document.body.className = sport;
+  $('lang').textContent = lang==='ar'?'EN':'ع';
+  $('auth').textContent = user?t.out:t.in;
+  for (const s of ['foot','padel']) { $(s).textContent=t[s]; $(s).className = s===sport?'on':''; }
+  $('venue').placeholder=t.venue; $('need').placeholder=t.need; $('post').textContent=t.post;
+  $('level').replaceChildren(...t.lv.map((n,i)=>new Option(n,i)));
+  $('level').hidden = sport!=='padel';
+  $('form').hidden = !user;
+  render();
+}
+
+async function card(b){
+  const t=T[lang], c=el('div','','card');
+  c.append(el('strong',b.venue), el('div',new Date(b.when).toLocaleString(lang==='ar'?'ar-EG':'en-GB')), el('div',`${b.need} ${t.left}${b.sport==='padel'?', '+t.lv[b.level]:''}`), el('small',b.hostName));
+  if (!user) return c;
+  const reqs = collection(db,'bookings',b.id,'requests');
+  if (b.host===user.uid) {
+    (await getDocs(reqs)).forEach(r => {
+      const d=r.data(), row=el('div','','row');
+      row.append(el('span',d.name));
+      if (d.status==='pending') row.append(
+        btn(t.yes, async()=>{ await runTransaction(db, async x=>{ const ref=doc(db,'bookings',b.id), n=(await x.get(ref)).data().need; if(n<1) return; x.update(ref,{need:n-1}); x.update(r.ref,{status:'accepted'}); }); }, 'on'),
+        btn(t.no, async()=>{ await runTransaction(db, async x=>x.update(r.ref,{status:'rejected'})); render(); }));
+      else row.append(el('span',t[d.status]));
+      c.append(row);
+    });
+  } else {
+    const mine = await getDoc(doc(reqs,user.uid));
+    if (mine.exists()) c.append(el('div',t[mine.data().status]));
+    else if (b.need>0) c.append(btn(t.join, async()=>{ await setDoc(doc(reqs,user.uid),{name:user.displayName||'Player',status:'pending'}); render(); }, 'on'));
+  }
+  if (admin || b.host===user.uid) c.append(btn(t.del, async()=>{ if(confirm(t.sure)) await deleteDoc(doc(db,'bookings',b.id)); }));
+  if (admin && b.host!==user.uid) c.append(btn(t.ban, async()=>{ if(confirm(t.sure)) { await setDoc(doc(db,'banned',b.host),{at:Date.now()}); await deleteDoc(doc(db,'bookings',b.id)); } }));
+  return c;
+}
+
+let turn=0;
+const render = safe(async()=>{
+  const mine=++turn;
+  const shown = all.filter(b=>b.sport===sport && new Date(b.when)>new Date()).sort((a,b)=>a.when.localeCompare(b.when));
+  const cards = await Promise.all(shown.map(card));
+  if (mine===turn) $('list').replaceChildren(...(cards.length?cards:[el('p',T[lang].empty)]));
+});
+
+$('lang').onclick=()=>{ lang=lang==='en'?'ar':'en'; chrome(); };
+$('foot').onclick=()=>{ sport='foot'; chrome(); };
+$('padel').onclick=()=>{ sport='padel'; chrome(); };
+$('auth').onclick=safe(()=> user?signOut(auth):signInWithPopup(auth,new GoogleAuthProvider()));
+$('form').onsubmit=safe(async e=>{
+  e.preventDefault();
+  await addDoc(collection(db,'bookings'),{sport,venue:$('venue').value.trim(),when:$('when').value,need:Number($('need').value),level:Number($('level').value),host:user.uid,hostName:user.displayName||'Player'});
+  $('form').reset();
+});
+onAuthStateChanged(auth, safe(async u=>{ user=u; admin = u ? (await getDoc(doc(db,'admins',u.uid))).exists() : false; chrome(); }));
+onSnapshot(collection(db,'bookings'), s=>{ all=s.docs.map(d=>({id:d.id,...d.data()})); render(); }, e=>alert(e.message));
+chrome();
+</script>
+</body>
+</html>

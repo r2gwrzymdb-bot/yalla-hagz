@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&amp;family=Cairo:wght@500;700;900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div dir="{{ dir }}" style="width:390px;height:844px;box-sizing:border-box;padding:18px 20px;display:flex;flex-direction:column;gap:14px;background:#06110D;color:#F4FAF6;font-family:Cairo,sans-serif">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:center;gap:10px"><button aria-label="Back" style="flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #35564A;background:#10231C;color:#F4FAF6;font:700 24px Cairo,sans-serif;line-height:1">‹</button><h1 style="margin:0;font:italic 800 34px 'Barlow Condensed',Cairo,sans-serif">{{ t.title }}</h1></div>
+<button onClick="{{ flip }}" style="min-width:52px;height:44px;border-radius:22px;border:1px solid #35564A;background:#10231C;color:#F4FAF6;font:700 14px Cairo,sans-serif">{{ t.lang }}</button>
+</div>
+<div style="font-size:15px;color:#FFC46B;font-weight:700">{{ t.count }}</div>
+<sc-for list="{{ reports }}" as="r">
+<div style="padding:16px;border-radius:20px;background:#10231C;border:1px solid #284A3D;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;gap:8px">
+<div><div style="font-size:18px;font-weight:900">{{ r.who }}</div><div style="font-size:13px;color:#A9C2B6">{{ r.by }}</div></div>
+<div style="font-size:13px;color:#FFC46B">{{ r.prev }}</div>
+</div>
+<div style="font-size:15px">{{ r.why }}</div>
+<div style="font-size:13px;color:#A9C2B6">{{ r.match }}</div>
+<div style="display:flex;gap:8px">
+<button style="flex:1;height:44px;border-radius:12px;border:1px solid #35564A;background:none;color:#F4FAF6;font:700 14px Cairo,sans-serif">{{ t.skip }}</button>
+<button style="flex:1;height:44px;border-radius:12px;border:2px solid #FFC46B;background:none;color:#FFC46B;font:700 14px Cairo,sans-serif">{{ t.warn }}</button>
+<button style="flex:1;height:44px;border-radius:12px;border:0;background:#FF8A80;color:#06110D;font:900 14px Cairo,sans-serif">{{ t.week }}</button>
+</div>
+<button style="height:44px;border:0;background:none;color:#FF8A80;font:700 14px Cairo,sans-serif">{{ t.perm }}</button>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { ar: false };
+renderVals() {
+const ar = this.state.ar;
+const t = ar
+? { title:'لوحة الأدمن', lang:'EN', count:'بلاغين مستنيين قرارك', skip:'تجاهل', warn:'تحذير', week:'بان أسبوع', perm:'بان دايم' }
+: { title:'Admin', lang:'ع', count:'2 reports waiting for you', skip:'Dismiss', warn:'Warn', week:'Ban 1 week', perm:'Ban permanently' };
+const reports = ar
+? [{ who:'لاعب تجريبي ١', by:'المبلّغ: صاحب الحجز', prev:'بلاغين قبل كده', why:'اتقبل وماجاش الماتش', match:'كورة، ملعب تجريبي 1، 9:00 م' }, { who:'لاعب تجريبي ٢', by:'المبلّغ: لاعب', prev:'أول بلاغ', why:'نزّل حجز وهمي', match:'بادل، ملعب تجريبي 2، 8:00 م' }]
+: [{ who:'Sample player 1', by:'Reported by: host', prev:'2 earlier reports', why:'Accepted but did not show up', match:'Football, Sample pitch 1, 9:00 PM' }, { who:'Sample player 2', by:'Reported by: player', prev:'First report', why:'Posted a fake booking', match:'Padel, Sample pitch 2, 8:00 PM' }];
+return { t, reports, dir: ar ? 'rtl' : 'ltr', flip: () => this.setState({ ar: !ar }) };
+}
+}
+</script>
+</body>
+</html>

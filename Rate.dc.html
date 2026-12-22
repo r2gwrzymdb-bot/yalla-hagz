@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rate players</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&amp;family=Cairo:wght@500;700;900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div dir="{{ dir }}" style="width:390px;height:844px;box-sizing:border-box;padding:18px 20px;display:flex;flex-direction:column;gap:14px;background:#06110D;color:#F4FAF6;font-family:Cairo,sans-serif">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:center;gap:10px"><button aria-label="Back" style="flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #35564A;background:#10231C;color:#F4FAF6;font:700 24px Cairo,sans-serif;line-height:1">‹</button><h1 style="margin:0;font:italic 800 34px 'Barlow Condensed',Cairo,sans-serif">{{ t.title }}</h1></div>
+<button onClick="{{ flip }}" style="min-width:52px;height:44px;border-radius:22px;border:1px solid #35564A;background:#10231C;color:#F4FAF6;font:700 14px Cairo,sans-serif">{{ t.lang }}</button>
+</div>
+<div style="font-size:14px;color:#A9C2B6">{{ t.sub }}</div>
+<sc-for list="{{ items }}" as="r">
+<div style="padding:16px;border-radius:20px;background:#10231C;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:18px;font-weight:900">{{ r.name }}</div>
+<div dir="ltr" style="display:flex;justify-content:center;gap:4px"><sc-for list="{{ r.stars }}" as="x"><button aria-label="{{ x.label }}" onClick="{{ x.pick }}" style="width:48px;height:48px;border:0;background:none;color:{{ x.color }};font-size:34px">★</button></sc-for></div>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { ar: false, s: {} };
+renderVals() {
+const ar = this.state.ar, s = this.state.s;
+const set = (i, v) => this.setState({ s: { ...s, [i]: v } });
+const t = ar ? { title:'قيّم اللاعيبة', lang:'EN', sub:'بعد الماتش، للي لعبوا معاك بس' } : { title:'Rate players', lang:'ع', sub:'After the match, only people you played with' };
+const items = [1,2,3].map(i => ({ name: (ar ? 'لاعب تجريبي ' : 'Sample player ') + i, stars: [1,2,3,4,5].map(n => ({ label: n + '/5', color: n <= (s[i] || 0) ? '#FFC46B' : '#4A6A5D', pick: () => set(i,n) })) }));
+return { t, items, dir: ar ? 'rtl' : 'ltr', flip: () => this.setState({ ar: !ar }) };
+}
+}
+</script>
+</body>
+</html>

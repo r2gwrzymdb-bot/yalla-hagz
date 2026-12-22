@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verify girls</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&amp;family=Cairo:wght@500;700;900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div dir="{{ dir }}" style="width:390px;height:844px;box-sizing:border-box;padding:18px 20px;display:flex;flex-direction:column;gap:14px;background:#06110D;color:#F4FAF6;font-family:Cairo,sans-serif">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:center;gap:10px"><button aria-label="Back" style="flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #35564A;background:#10231C;color:#F4FAF6;font:700 24px Cairo,sans-serif;line-height:1">‹</button><h1 style="margin:0;font:italic 800 34px 'Barlow Condensed',Cairo,sans-serif">{{ t.title }}</h1></div>
+<button onClick="{{ flip }}" style="min-width:52px;height:44px;border-radius:22px;border:1px solid #35564A;background:#10231C;color:#F4FAF6;font:700 14px Cairo,sans-serif">{{ t.lang }}</button>
+</div>
+<div style="font-size:14px;color:#A9C2B6">{{ t.sub }}</div>
+<sc-for list="{{ items }}" as="r">
+<div style="padding:16px;border-radius:20px;background:#10231C;border:1px solid #284A3D;display:flex;flex-direction:column;gap:10px">
+<div><div style="font-size:18px;font-weight:900">{{ r.name }}</div><div style="font-size:13px;color:#A9C2B6">{{ r.info }}</div></div>
+<div style="font-size:14px;color:#FFC46B">{{ r.note }}</div>
+<sc-if value="{{ r.pending }}"><div style="display:flex;gap:8px"><button onClick="{{ r.no }}" style="flex:1;height:44px;border-radius:12px;border:2px solid #FF8A80;background:none;color:#FF8A80;font:900 14px Cairo,sans-serif">{{ t.no }}</button><button onClick="{{ r.yes }}" style="flex:1;height:44px;border-radius:12px;border:0;background:#8CF5A8;color:#06110D;font:900 14px Cairo,sans-serif">{{ t.yes }}</button></div></sc-if>
+<sc-if value="{{ r.ok }}"><div style="font-weight:900;color:#8CF5A8">{{ t.ok }}</div></sc-if>
+<sc-if value="{{ r.out }}"><div style="font-weight:700;color:#FF8A80">{{ t.out }}</div></sc-if>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { ar: false, s: {} };
+renderVals() {
+const ar = this.state.ar, s = this.state.s;
+const set = (i, v) => this.setState({ s: { ...s, [i]: v } });
+const t = ar ? { title:'توثيق البنات', lang:'EN', sub:'للأدمن بس', yes:'وثّق', no:'رفض', ok:'اتوثقت', out:'اترفضت' } : { title:'Verify girls', lang:'ع', sub:'Admin only', yes:'Approve', no:'Reject', ok:'Verified', out:'Rejected' };
+const items = [1,2].map(i => ({ name: (ar ? 'عضوة تجريبية ' : 'Sample member ') + i, info: ar ? 'مستنية الموافقة' : 'Waiting for approval', note: i === 1 ? (ar ? 'زكّتها: عضوة موثقة' : 'Vouched by a verified member') : (ar ? 'لسه من غير تزكية' : 'No vouch yet'), pending: !s[i], ok: s[i] === 'y', out: s[i] === 'n', yes: () => set(i,'y'), no: () => set(i,'n') }));
+return { t, items, dir: ar ? 'rtl' : 'ltr', flip: () => this.setState({ ar: !ar }) };
+}
+}
+</script>
+</body>
+</html>

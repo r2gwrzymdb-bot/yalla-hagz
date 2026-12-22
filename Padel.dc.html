@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Padel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&amp;family=Cairo:wght@500;700;900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div dir="{{ dir }}" style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#06110D;color:#F4FAF6;font-family:Cairo,sans-serif">
+<div style="padding:18px 20px 10px;display:flex;justify-content:space-between;align-items:center">
+<div><h1 style="margin:0;font:italic 800 34px 'Barlow Condensed',Cairo,sans-serif;line-height:1.1">{{ t.app }}</h1><div style="font-size:13px;color:#A9C2B6">{{ t.area }}</div></div>
+<button onClick="{{ flip }}" style="min-width:52px;height:44px;border-radius:22px;border:1px solid #35564A;background:#10231C;color:#F4FAF6;font:700 14px Cairo,sans-serif">{{ t.lang }}</button>
+</div>
+<div style="margin:0 20px 14px;display:flex;padding:4px;border-radius:28px;background:#10231C">
+<button onClick="{{ foot }}" style="flex:1;height:44px;border:0;border-radius:22px;background:{{ footBg }};color:{{ footFg }};font:900 16px Cairo,sans-serif">{{ t.foot }}</button>
+<button onClick="{{ padel }}" style="flex:1;height:44px;border:0;border-radius:22px;background:{{ padelBg }};color:{{ padelFg }};font:900 16px Cairo,sans-serif">{{ t.padel }}</button>
+</div>
+<div style="margin:0 20px;border-radius:26px;overflow:hidden;background:#10231C;border:1px solid #284A3D">
+<div dir="ltr" style="position:relative;height:218px;background:{{ court }}">
+<div style="position:absolute;inset:14px;border:2px solid rgba(255,255,255,.55);border-radius:6px"></div>
+<div style="position:absolute;border-color:rgba(255,255,255,.75);border-style:solid;top:14px;bottom:14px;left:50%;border-width:0 0 0 2px"></div>
+<div style="display:{{ footLines }};position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-33px 0 0 -33px;border:2px solid rgba(255,255,255,.55);border-radius:50%"></div>
+<div style="display:{{ padelLines }}">
+<div style="position:absolute;border-color:rgba(255,255,255,.75);border-style:solid;top:14px;bottom:14px;left:20%;border-width:0 0 0 2px"></div>
+<div style="position:absolute;border-color:rgba(255,255,255,.75);border-style:solid;top:14px;bottom:14px;left:80%;border-width:0 0 0 2px"></div>
+<div style="position:absolute;border-color:rgba(255,255,255,.75);border-style:solid;top:50%;left:20%;width:60%;border-width:2px 0 0"></div>
+</div>
+<sc-for list="{{ players }}" as="p"><div style="position:absolute;left:{{ p.x }}%;top:{{ p.y }}%;width:32px;height:32px;margin:-16px 0 0 -16px;box-sizing:border-box;border-radius:50%;border:2px {{ p.line }} #FFFFFF;background:{{ p.bg }};display:flex;align-items:center;justify-content:center;font:900 16px Cairo,sans-serif;color:#FFFFFF">{{ p.mark }}</div></sc-for>
+</div>
+<div style="padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<div><div style="font-size:18px;font-weight:900">{{ t.venue }} 1</div><div style="font-size:13px;color:#A9C2B6">{{ t.today }}</div><div style="font-size:13px;font-weight:900;color:{{ accent }}">{{ level }}</div></div>
+<div dir="ltr" style="font:italic 800 36px 'Barlow Condensed',sans-serif;color:{{ accent }}">{{ time }}</div>
+</div>
+<button style="height:50px;border:0;border-radius:16px;background:{{ accent }};color:#06110D;font:900 16px Cairo,sans-serif">{{ join }}</button>
+</div>
+</div>
+<div style="flex: 1; padding: 14px 20px 0; width: 348px; height: 139px">
+<h2 style="margin:0 0 8px;font-size:16px">{{ t.more }}</h2>
+<div style="display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:#10231C">
+<div dir="ltr" style="font:italic 800 28px 'Barlow Condensed',sans-serif;color:{{ accent }}">11:00</div>
+<div style="flex:1"><div style="font-weight:700">{{ t.venue }} 2</div><div style="font-size:13px;color:#A9C2B6">{{ t.tomorrow }}</div></div>
+<button style="height:44px;padding:0 16px;border-radius:14px;border:2px solid {{ accent }};background:none;color:#F4FAF6;font:700 14px Cairo,sans-serif">{{ t.view }}</button>
+</div>
+</div>
+<div style="display:flex;align-items:center;gap:4px;padding:8px 14px 16px;border-top:1px solid #1E3A30">
+<button style="flex:1;height:48px;background:none;border:0;color:{{ accent }};font:700 14px Cairo,sans-serif">{{ t.home }}</button>
+<button style="flex:1;height:48px;background:none;border:0;color:#A9C2B6;font:500 14px Cairo,sans-serif">{{ t.req }}</button>
+<button aria-label="{{ t.add }}" style="width:58px;height:58px;border-radius:50%;border:0;background:{{ accent }};color:#06110D;font:900 30px Cairo,sans-serif">+</button>
+<button style="flex:1;height:48px;background:none;border:0;color:#A9C2B6;font:500 14px Cairo,sans-serif">{{ t.me }}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { sport: 'padel', ar: false };
+renderVals() {
+const f = this.state.sport === 'foot', ar = this.state.ar;
+const accent = f ? '#8CF5A8' : '#7CD0FF';
+const t = ar
+? { app:'يلا حجز', area:'[منطقتك]', lang:'EN', foot:'كورة', padel:'بادل', venue:'ملعب تجريبي', today:'النهارده', tomorrow:'بكرة', more:'ماتشات تانية', view:'التفاصيل', home:'الرئيسية', req:'طلباتي', me:'حسابي', add:'نزّل حجز' }
+: { app:'Yalla Hagz', area:'[Your area]', lang:'ع', foot:'Football', padel:'Padel', venue:'Sample pitch', today:'Today', tomorrow:'Tomorrow', more:'More matches', view:'Details', home:'Home', req:'Requests', me:'Profile', add:'Post a match' };
+const pos = f ? [[10,50],[23,25],[23,75],[37,37],[40,70],[90,50],[77,25],[77,75],[63,37],[60,70]] : [[25,30],[25,70],[75,30],[75,70]];
+const joined = f ? 7 : 2, left = pos.length - joined;
+return {
+t, accent, level: f ? '' : (ar ? 'المستوى: متوسط' : 'Level: Intermediate'), footLines: f ? 'block' : 'none', padelLines: f ? 'none' : 'block', dir: ar ? 'rtl' : 'ltr',
+time: f ? '9:00 PM' : '8:00 PM',
+join: ar ? 'اطلب تنضم، ناقص ' + left : 'Ask to join, ' + left + ' spots left',
+court: f ? 'repeating-linear-gradient(90deg,#14633F 0 39px,#17704A 39px 78px)' : '#1557A8',
+players: pos.map((p, i) => ({ x:p[0], y:p[1], bg: i < joined ? '#06110D' : 'rgba(0,0,0,.2)', line: i < joined ? 'solid' : 'dashed', mark: i < joined ? '' : '+' })),
+flip: () => this.setState({ ar: !ar }),
+foot: () => this.setState({ sport: 'foot' }),
+padel: () => this.setState({ sport: 'padel' }),
+footBg: f ? accent : 'transparent', footFg: f ? '#06110D' : '#F4FAF6',
+padelBg: f ? 'transparent' : accent, padelFg: f ? '#F4FAF6' : '#06110D'
+};
+}
+}
+</script>
+</body>
+</html>

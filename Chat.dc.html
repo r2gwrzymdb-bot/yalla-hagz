@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&amp;family=Cairo:wght@500;700;900&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div dir="{{ dir }}" style="width:390px;height:844px;box-sizing:border-box;padding:18px 20px;display:flex;flex-direction:column;gap:16px;background:#06110D;color:#F4FAF6;font-family:Cairo,sans-serif">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:center;gap:10px"><button aria-label="Back" style="flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #35564A;background:#10231C;color:#F4FAF6;font:700 24px Cairo,sans-serif;line-height:1">‹</button><h1 style="margin:0;font:italic 800 34px 'Barlow Condensed',Cairo,sans-serif">{{ t.title }}</h1></div>
+<button onClick="{{ flip }}" style="min-width:52px;height:44px;border-radius:22px;border:1px solid #35564A;background:#10231C;color:#F4FAF6;font:700 14px Cairo,sans-serif">{{ t.lang }}</button>
+</div>
+<div style="font-size:14px;color:#A9C2B6">{{ t.sub }}</div>
+<div style="display:flex;gap:8px"><button style="height:44px;padding:0 14px;border-radius:12px;border:1px solid #FF8A80;background:none;color:#FF8A80;font:700 13px Cairo,sans-serif">{{ t.report }}</button><button style="height:44px;padding:0 14px;border-radius:12px;border:1px solid #FF8A80;background:none;color:#FF8A80;font:700 13px Cairo,sans-serif">{{ t.block }}</button></div>
+<div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ msgs }}" as="m"><div style="max-width:75%;align-self:{{ m.side }};padding:10px 14px;border-radius:18px;background:{{ m.bg }};color:{{ m.fg }};font-size:15px">{{ m.text }}</div></sc-for>
+</div>
+<div style="display:flex;gap:8px">
+<input aria-label="{{ t.hint }}" placeholder="{{ t.hint }}" value="{{ draft }}" onChange="{{ type }}" style="flex:1;min-width:0;height:52px;box-sizing:border-box;border-radius:26px;border:1px solid #35564A;background:#10231C;color:#F4FAF6;padding:0 18px;font:500 15px Cairo,sans-serif">
+<button onClick="{{ send }}" style="height:52px;padding:0 20px;border:0;border-radius:26px;background:#8CF5A8;color:#06110D;font:900 15px Cairo,sans-serif">{{ t.send }}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { ar: false, draft: '', sent: [] };
+renderVals() {
+const { ar, draft, sent } = this.state;
+const t = ar ? { title:'الشات', report:'بلّغ', block:'بلوك', lang:'EN', sub:'لاعب تجريبي ١، بادل، 8:00 م', hint:'اكتب رسالة', send:'ابعت' } : { title:'Chat', report:'Report', block:'Block', lang:'ع', sub:'Sample player 1, Padel, 8:00 PM', hint:'Write a message', send:'Send' };
+const base = ar ? [[0,'أهلا، اتقبلت في الماتش'], [1,'تمام، هكون هناك 7:45']] : [[0,'Hi, you are in for the match'], [1,'Great, I will be there at 7:45']];
+const msgs = base.concat(sent.map(x => [1, x])).map(([me, text]) => ({ text, side: me ? 'flex-end' : 'flex-start', bg: me ? '#8CF5A8' : '#10231C', fg: me ? '#06110D' : '#F4FAF6' }));
+return { t, msgs, draft, dir: ar ? 'rtl' : 'ltr', flip: () => this.setState({ ar: !ar }),
+type: (e) => this.setState({ draft: e.target.value }),
+send: () => { if (draft.trim()) this.setState({ sent: sent.concat(draft.trim()), draft: '' }); } };
+}
+}
+</script>
+</body>
+</html>
